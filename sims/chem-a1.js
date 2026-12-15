@@ -412,7 +412,7 @@
       }, boxes.b);
 
       // (c)
-      ctx.seg({ label:"Weighed electrode W connected as", value:conn, options:[["cathode","Cathode (−)"],["anode","Anode (+)"]], onChange(v){ if(on) return; conn = v; draw(); }, parent:boxes.c });
+      ctx.seg({ label:"Weighed electrode W connected as", value:conn, options:[["cathode","Cathode (−)"],["anode","Anode (+)"]], onChange(v){ if(on) return false; conn = v; draw(); }, parent:boxes.c });
       ctx.seg({ label:"Balance", value:bal, options:[[2,"2 d.p."],[3,"3 d.p."]], onChange(v){ bal = v; draw(); }, parent:boxes.c });
       ctx.slider({ label:"Variable resistor → current", min:.1, max:1, step:.01, value:Iset, unit:"A", fmt:v => v.toFixed(2), hint:"Large currents give a loose, spongy deposit.", onInput(v){ Iset = v; }, parent:boxes.c });
       ctx.buttons([

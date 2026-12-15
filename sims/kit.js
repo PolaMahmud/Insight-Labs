@@ -4,7 +4,7 @@
    Kit.DEFS        gradients for glass, metal, wood, liquid (put inside <defs>)
    Kit.style(ctx)  common SVG text/hover styles for a bench
    Kit.tweens(ctx) tiny animation helper: add(obj, {prop:target}, secs, done)
-   Kit.stopwatch   an SVG stopwatch the student starts and stops
+   Kit.stopwatch   an SVG stopwatch the student starts and stops (also mirrored as buttons in the bench toolbar)
    Kit.answer      an answer box that checks a typed value
    Kit.mean / halfRange / round / clamp / snap
 ══════════════════════════════════════════════════════════════════ */
@@ -19,7 +19,8 @@ const Kit = (function(){
     <radialGradient id="k-glow"><stop offset="0" stop-color="#FFF4B8"/><stop offset=".45" stop-color="#FFD24A" stop-opacity=".7"/><stop offset="1" stop-color="#FFD24A" stop-opacity="0"/></radialGradient>
     <filter id="k-shadow" x="-20%" y="-20%" width="140%" height="160%"><feDropShadow dx="0" dy="4" stdDeviation="4" flood-opacity=".35"/></filter>`;
   const CSS = `
-    .kb{touch-action:none}
+    .kb{touch-action:manipulation}
+    .kb .k-drag{touch-action:none}
     .kb .k-num{font:500 10px 'JetBrains Mono',monospace;fill:var(--txt2)}
     .kb .k-numb{font:600 12px 'JetBrains Mono',monospace;fill:var(--txt)}
     .kb .k-lbl{font:500 11px Inter,sans-serif;fill:var(--txt3)}
@@ -60,6 +61,12 @@ const Kit = (function(){
 
   /* student-operated stopwatch: call sw.tick(dt) every frame; reads to 0.01 s */
   function stopwatch(id, x, y){
+    let seen = null;
+    const sync = () => {
+      seen = sw.running;
+      if(sw._q){ sw._q("-ssl").textContent = sw.running ? "STOP" : "START"; sw._q("-t").textContent = sw.t.toFixed(2); }
+      if(sw._b){ sw._b.ss.textContent = sw.running ? "Stop ⏱" : "Start ⏱"; sw._b.ss.classList.toggle("primary", !sw.running); sw._b.rs.disabled = sw.running; }
+    };
     const sw = {
       t:0, running:false, laps:[],
       svg:`<g id="${id}" transform="translate(${x} ${y})">
@@ -67,18 +74,34 @@ const Kit = (function(){
         <rect x="12" y="10" width="144" height="40" rx="6" fill="#132A1F"/>
         <text x="146" y="39" text-anchor="end" class="k-lcd" id="${id}-t">0.00</text>
         <text x="20" y="25" style="font:600 8px Inter;fill:#5FBF8A">s</text>
-        <g class="k-btn" id="${id}-ss"><rect x="12" y="58" width="68" height="28" rx="8" fill="#0F172A" stroke="#334155"/><text x="46" y="77" text-anchor="middle" style="font:700 11px Inter;fill:#E5E7EB" id="${id}-ssl">START</text></g>
-        <g class="k-btn" id="${id}-rs"><rect x="88" y="58" width="68" height="28" rx="8" fill="#0F172A" stroke="#334155"/><text x="122" y="77" text-anchor="middle" style="font:700 11px Inter;fill:#E5E7EB">RESET</text></g>
+        <g class="k-btn" id="${id}-ss"><rect x="2" y="52" width="82" height="44" fill="transparent"/><rect x="12" y="58" width="68" height="28" rx="8" fill="#0F172A" stroke="#334155"/><text x="46" y="77" text-anchor="middle" style="font:700 11px Inter;fill:#E5E7EB" id="${id}-ssl">START</text></g>
+        <g class="k-btn" id="${id}-rs"><rect x="84" y="52" width="82" height="44" fill="transparent"/><rect x="88" y="58" width="68" height="28" rx="8" fill="#0F172A" stroke="#334155"/><text x="122" y="77" text-anchor="middle" style="font:700 11px Inter;fill:#E5E7EB">RESET</text></g>
       </g>`,
       bind(root, onChange){
         const q = s => root.querySelector("#" + id + s);
-        q("-ss").addEventListener("pointerdown", e => { e.stopPropagation(); sw.running = !sw.running; q("-ssl").textContent = sw.running ? "STOP" : "START"; onChange && onChange(sw); });
-        q("-rs").addEventListener("pointerdown", e => { e.stopPropagation(); if(sw.running) return; sw.t = 0; onChange && onChange(sw); });
+        const toggle = () => { sw.running = !sw.running; sync(); onChange && onChange(sw); };
+        const zero = () => { if(sw.running) return; sw.t = 0; sync(); onChange && onChange(sw); };
+        q("-ss").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); toggle(); });
+        q("-rs").addEventListener("pointerdown", e => { e.stopPropagation(); e.preventDefault(); zero(); });
         sw._q = q;
+        /* finger-sized copies of the two buttons in the bench toolbar (the drawn ones are small on a phone) */
+        const tools = document.getElementById("stage-tools");
+        if(tools){
+          let box = tools.querySelector(`[data-sw="${id}"]`);
+          if(!box){
+            box = document.createElement("span"); box.className = "sw-tools"; box.dataset.sw = id; box.style.cssText = "display:inline-flex;gap:6px";
+            box.innerHTML = `<button type="button" class="btn small primary"></button><button type="button" class="btn small ghost">Reset</button>`;
+            tools.appendChild(box);
+          }
+          const [ss, rs] = box.querySelectorAll("button");
+          ss.onclick = toggle; rs.onclick = zero; sw._b = { ss, rs };
+        }
+        sync();
       },
-      tick(dt){ if(sw.running) sw.t += dt; if(sw._q) sw._q("-t").textContent = sw.t.toFixed(2); },
-      stop(){ sw.running = false; if(sw._q) sw._q("-ssl").textContent = "START"; },
-      reset(){ sw.running = false; sw.t = 0; if(sw._q){ sw._q("-ssl").textContent = "START"; sw._q("-t").textContent = "0.00"; } }
+      tick(dt){ if(sw.running) sw.t += dt; if(seen !== sw.running) sync(); else if(sw._q) sw._q("-t").textContent = sw.t.toFixed(2); },
+      start(){ sw.running = true; sync(); },
+      stop(){ sw.running = false; sync(); },
+      reset(){ sw.running = false; sw.t = 0; sync(); }
     };
     return sw;
   }

@@ -225,7 +225,8 @@
         .cb-tray{display:flex;gap:6px;padding:10px 12px;overflow-x:auto;border-bottom:1px solid var(--brd);background:color-mix(in srgb,var(--bg-card) 55%,transparent);scrollbar-width:thin;}
         .cb-tray .tray-item{flex:none;}
         .cb-hint{font-size:.76rem;color:var(--txt3);padding:8px 14px 0;}
-        #cb-svg{width:100%;height:auto;display:block;touch-action:none;}
+        #cb-svg{width:100%;height:auto;display:block;touch-action:manipulation;}
+        #cb-svg .part{touch-action:none;}
         .cb-scroll{overflow-x:auto;} @media (max-width:760px){ #cb-svg{min-width:720px;} }
         #cb-svg .board{fill:color-mix(in srgb,var(--bg-card) 75%,transparent);stroke:var(--brd2);stroke-width:1.5;}
         #cb-svg .hole{fill:var(--txt3);opacity:.55;}
@@ -483,12 +484,12 @@
         const p = ctx.svgPoint(svg, e), partEl = e.target.closest(".part");
         svg.setPointerCapture(e.pointerId);
         if(partEl){
-          const key = partEl.dataset.key; selected = key;
+          const key = partEl.dataset.key; selected = key; e.preventDefault();   // holds the page still on touch
           drag = { mode:"part", key, start:p, moved:false };
         }else{
           const n = nearestNode(p.x, p.y, 20);
           if(tool && !n){ const key = nearestEdge(p.x, p.y); if(key && !comps.has(key)){ add(tool, key, 1); selected = key; render(); } return; }
-          if(n){ drag = { mode:"wire", at:n, added:0 }; }
+          if(n){ e.preventDefault(); drag = { mode:"wire", at:n, added:0 }; }
           else{ selected = null; render(); }
         }
       });

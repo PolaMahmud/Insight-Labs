@@ -58,7 +58,7 @@ Lab.register({
       ctx.readout([["Cube", (cube ? cube.s : side).toFixed(1) + " cm"], ["Surface area", (6*side*side).toFixed(2) + " cm²"], ["Volume", Math.pow(side, 3).toFixed(3) + " cm³"]]);
     }
     ctx.frame(dt => { sw.tick(dt*SPEED); if(cube) cube.t += dt*SPEED; draw(); });
-    ctx.seg({ label:"Side length", value:1, options:[[.5,"0.5 cm"],[1,"1.0"],[1.5,"1.5"],[2,"2.0"],[2.5,"2.5"]], onChange(v){ if(cube) return; side = v; draw(); } });
+    ctx.seg({ label:"Side length", value:1, options:[[.5,"0.5 cm"],[1,"1.0"],[1.5,"1.5"],[2,"2.0"],[2.5,"2.5"]], onChange(v){ if(cube) return false; side = v; draw(); } });
     ctx.buttons([{ label:"Cut & drop in acid", primary:true, onClick(){
       if(cube) return ctx.toast("Record or remove the cube in the beaker first");
       const s = side*(1 + .03*ctx.gauss()); cube = { s:side, t:0, tEnd:tEnd(s)*(1 + .05*ctx.gauss()) }; sw.reset(); ctx.toast("Start the stopwatch!");
@@ -135,7 +135,7 @@ Lab.register({
     }
     ctx.frame(dt => { if(running){ t += dt*SPEED; outside = Math.min(1, t/900); if(t >= 600){ t = 600; running = false; } } draw(); });
     ctx.seg({ label:"Inside the tubing", value:"osm", options:[["osm","Sucrose (osmometer)"],["dif","Starch + glucose"]], onChange(v){ mode = v; t = 0; running = false; outside = 0; draw(); } });
-    ctx.seg({ label:"Sucrose concentration", value:.5, options:[[.2,"0.2"],[.4,"0.4"],[.5,"0.5"],[.6,"0.6"],[.8,"0.8"],[1,"1.0"]], onChange(v){ if(running) return; c = v; t = 0; draw(); } });
+    ctx.seg({ label:"Sucrose concentration", value:.5, options:[[.2,"0.2"],[.4,"0.4"],[.5,"0.5"],[.6,"0.6"],[.8,"0.8"],[1,"1.0"]], onChange(v){ if(running) return false; c = v; t = 0; draw(); } });
     ctx.buttons([{ label:"Start 10 min", primary:true, onClick(){ t = 0; outside = 0; running = true; } }]);
     const rd = Kit.reading(ctx, "Capillary reading after 10 min / mm", "e.g. 24", () => mode === "osm" && !running && t >= 600 ? rise() : null, 1, v => {
       ctx.record({ inside:"sucrose", c, h:Math.round(v), test:"—", res:"—" }); rd.clear(); t = 0; draw();

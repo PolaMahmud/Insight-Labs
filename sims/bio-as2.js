@@ -224,7 +224,7 @@ Lab.register({
       if(run && !run.done){
         for(let k = 0; k < 10; k++){ const h = dt*SPEED/10; run.t += h; if(run.t > 3){ const sRem = S*(1 - run.V/(VOL_PER_PCT*S)); run.V = Math.min(50, run.V + v(Math.max(0, sRem))*h*run.noise); } }
         while(run.log.length < 6 && run.t >= (run.log.length + 1)*30) run.log.push([(run.log.length + 1)*30, Kit.round(Kit.snap(run.V, .5), 1)]);
-        if(run.log.length >= 6 || run.V >= 50){ run.done = true; }
+        if(run.log.length >= 6 || run.V >= 50){ run.done = true; locks.forEach(l => l.disable(false)); }
       }
       draw();
     });
@@ -237,11 +237,14 @@ Lab.register({
     locks.push(ctx.seg({ label:"Inhibitor concentration (mmol dm⁻³)", value:1, options:[[.25,"0.25"],[.5,"0.5"],[1,"1"],[2,"2"],[4,"4"]], onChange(x){ I = x; } }));
     ctx.buttons([{ label:"Add enzyme & start", primary:true, onClick(){
       if(run && !run.done) return;
-      run = { t:0, V:0, log:[], done:false, noise:1 + .04*ctx.gauss() };
+      /* the conditions are fixed for the whole run: lock them, and record the ones the run used */
+      run = { t:0, V:0, log:[], done:false, noise:1 + .04*ctx.gauss(), c:{ E, S, T, pH, inh, I } };
+      locks.forEach(l => l.disable(true));
     } }, { label:"Record run", onClick(){
       if(!run || !run.done) return ctx.toast("Wait for the 30-second readings to finish");
       const at = s => { const r = run.log.find(l => l[0] === s); return r ? r[1] : null; };
-      ctx.record({ E, S, T, pH, inh: inh === "none" ? "none" : "Inhibitor " + inh, I: inh === "none" ? 0 : I, v30:at(30), v60:at(60), v120:at(120), rate:at(60) });
+      const c = run.c;
+      ctx.record({ E:c.E, S:c.S, T:c.T, pH:c.pH, inh: c.inh === "none" ? "none" : "Inhibitor " + c.inh, I: c.inh === "none" ? 0 : c.I, v30:at(30), v60:at(60), v120:at(120), rate:at(60) });
       const rows = ctx.rows();
       const same = (r, k) => ["E","S","T","pH"].filter(x => x !== k).every(x => r[x] === rows[rows.length - 1][x]);
       if(new Set(rows.filter(r => r.inh === "none" && same(r, "E")).map(r => r.E)).size >= 5) ctx.complete("enz");

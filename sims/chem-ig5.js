@@ -625,6 +625,7 @@ const IG5 = (function(){
       /* ── crucible procedures ── */
       function heatCrucible(){
         if(!S.m0) return ctx.toast("Add the sample first");
+        if(S.heats === 0 && !ctx.rows().some(r => r.run === S.run && r.kind === KIND[S.kind] && r.step.startsWith("crucible + lid +"))) return ctx.toast("Weigh the crucible with the sample before you heat it");
         S.onBalance = false; S.hot = true; S.heats++; flame = 1.6;
         if(S.kind === "mg"){
           if(S.wet){ S.mgo += S.n3*3*(AR_.Mg + AR_.O)/(3*AR_.Mg + 2*14.01); S.n3 = 0; S.wet = false; ctx.toast("Mg(OH)₂ decomposes to MgO; ammonia was given off"); }
@@ -650,9 +651,10 @@ const IG5 = (function(){
         ctx.record({ kind:KIND[S.kind], run:S.run, step, mass:m, m1:"", m2:"", note:S.hot ? "weighed hot!" : "" });
         S.last = m;
         const rs = ctx.rows().filter(r => r.run === S.run && r.kind === KIND[S.kind]), after = rs.filter(r => r.step.startsWith("after") && !r.note);
-        if(!S.done && after.length >= 2 && Math.abs(after[after.length - 1].mass - after[after.length - 2].mass) <= .01 + 1e-9){
+        const rE = rs.find(r => r.step === "crucible + lid"), rF = rs.find(r => r.step.startsWith("crucible + lid +"));
+        if(!S.done && rE && rF && after.length >= 2 && Math.abs(after[after.length - 1].mass - after[after.length - 2].mass) <= .01 + 1e-9){
           S.done = true; ctx.toast("Constant mass reached ✓");
-          const e = rs.find(r => r.step === "crucible + lid").mass, f = rs.find(r => r.step.startsWith("crucible + lid +")).mass, fin = after[after.length - 1].mass;
+          const e = rE.mass, f = rF.mass, fin = after[after.length - 1].mass;
           const m1 = S.kind === "mg" ? f - e : fin - e, m2 = S.kind === "mg" ? fin - f : f - fin;
           ctx.record({ kind:KIND[S.kind], run:S.run, step:"result", mass:"", m1:Kit.round(m1, 2), m2:Kit.round(m2, 2), note:"constant mass" }, true);
         }
@@ -667,9 +669,10 @@ const IG5 = (function(){
         ctx.record({ kind:KIND.cu, run:C.run, step, mass:m, m1:"", m2:"", note:C.reox ? "re-oxidised" : "" });
         C.last = m;
         const rs = ctx.rows().filter(r => r.run === C.run && r.kind === KIND.cu), after = rs.filter(r => r.step.startsWith("after"));
-        if(!C.done && after.length >= 2 && Math.abs(after[after.length - 1].mass - after[after.length - 2].mass) <= .01 + 1e-9){
+        const rE = rs.find(r => r.step === "boat"), rF = rs.find(r => r.step === "boat + copper oxide");
+        if(!C.done && rE && rF && after.length >= 2 && Math.abs(after[after.length - 1].mass - after[after.length - 2].mass) <= .01 + 1e-9){
           C.done = true; ctx.toast("Constant mass reached ✓");
-          const e = rs.find(r => r.step === "boat").mass, f = rs.find(r => r.step === "boat + copper oxide").mass, fin = after[after.length - 1].mass;
+          const e = rE.mass, f = rF.mass, fin = after[after.length - 1].mass;
           ctx.record({ kind:KIND.cu, run:C.run, step:"result", mass:"", m1:Kit.round(fin - e, 2), m2:Kit.round(f - fin, 2), note:"constant mass" }, true);
           if(!C.unsafe && !C.reox) ctx.complete("safe");
         }
@@ -698,7 +701,7 @@ const IG5 = (function(){
       } }], pc).node;
       ctx.buttons([{ label:"Weigh and record", primary:true, block:true, onClick:weighCrucible }, { label:"New crucible · new run", block:true, onClick(){ newCrucible(); draw(); } }], pc);
 
-      ctx.seg({ parent:pt, label:"Reducing gas", value:gas, options:[["H2","Hydrogen"],["CH4","Methane"]], onChange(v){ if(C.gasOn) return ctx.toast("Turn the gas off first"); gas = v; draw(); } });
+      ctx.seg({ parent:pt, label:"Reducing gas", value:gas, options:[["H2","Hydrogen"],["CH4","Methane"]], onChange(v){ if(C.gasOn){ ctx.toast("Turn the gas off first"); return false; } gas = v; draw(); } });
       ctx.buttons([
         { label:"Add copper oxide", onClick(){
           if(C.m0) return ctx.toast("The oxide is already in the boat");
@@ -722,6 +725,7 @@ const IG5 = (function(){
       ctx.buttons([
         { label:"Heat the boat 1 min", onClick(){
           if(!C.m0) return ctx.toast("Add copper oxide first");
+          if(C.heats === 0 && !ctx.rows().some(r => r.run === C.run && r.kind === KIND.cu && r.step === "boat + copper oxide")) return ctx.toast("Weigh the boat with the copper oxide before you heat it");
           if(!C.gasOn) return ctx.toast("No reducing gas — the oxide just gets hot");
           if(!C.tested || !C.lit) return unsafe("never heat until the air is flushed out and the excess gas is burning.");
           C.onBalance = false; C.hot = true; C.heats++; flame = 1.6; C.r = C.r + (1 - C.r)*.65; if(C.r > .997) C.r = 1; draw(); } },

@@ -87,9 +87,9 @@ Lab.register({
         tipY = ny; draw();
       }
     });
-    ctx.seg({ label:"Turns on the coil", value:20, options:[[10,"10"],[20,"20"],[30,"30"],[40,"40"],[50,"50"]], onChange(v){ if(on) return ctx.toast("Switch off to rewind the coil"); N = v; draw(); } });
+    ctx.seg({ label:"Turns on the coil", value:20, options:[[10,"10"],[20,"20"],[30,"30"],[40,"40"],[50,"50"]], onChange(v){ if(on){ ctx.toast("Switch off to rewind the coil"); return false; } N = v; draw(); } });
     ctx.slider({ label:"Current", min:.2, max:2, step:.1, value:I, unit:"A", fmt:v => v.toFixed(1), onInput(v){ I = v; draw(); } });
-    ctx.seg({ label:"Core", value:"iron", options:[["iron","Soft iron"],["steel","Steel"],["air","None"]], onChange(v){ if(held) return ctx.toast("Drop the clips first"); core = v; draw(); } });
+    ctx.seg({ label:"Core", value:"iron", options:[["iron","Soft iron"],["steel","Steel"],["air","None"]], onChange(v){ if(held){ ctx.toast("Drop the clips first"); return false; } core = v; draw(); } });
     ctx.buttons([{ label:"Record clips lifted", primary:true, block:true, onClick(){
       if(tipY > DISH - 60) return ctx.toast("Lift the electromagnet clear of the dish first");
       if(!on) return ctx.toast("Switch on first");
@@ -289,7 +289,8 @@ Lab.register({
       $("#mf-dyn").innerHTML = `<g id="mf-comp" class="k-drag" transform="translate(${compass.x} ${compass.y})"><circle r="22" fill="#fff" stroke="#334155" stroke-width="2"/>
         <g transform="rotate(${ang*180/Math.PI})"><path d="M0 -4 L17 0 L0 4Z" fill="#DC2626"/><path d="M0 -4 L-17 0 L0 4Z" fill="#94A3B8"/></g><circle r="2.5" fill="#111827"/><rect x="-26" y="-26" width="52" height="52" fill="transparent"/></g>`;
       $("#mf-status").textContent = weak ? "The compass wobbles — the field here is very weak (neutral point?)" : "Drag the compass, then mark where its north end points";
-      if(weak && cfg === "repel" && Math.abs(compass.x - 480) < 25 && Math.abs(compass.y - 270) < 25) ctx.complete("neutral");
+      /* the neutral point sits midway between the repelling poles; the field there is weak but not always below the wobble threshold */
+      if(cfg === "repel" && Math.hypot(compass.x - 480, compass.y - 270) < 30) ctx.complete("neutral");
     }
     ctx.frame(() => draw());
     Kit.dragger(ctx, svg, { hit(tg, p){ return tg.closest("#mf-comp") ? { ox:compass.x - p.x, oy:compass.y - p.y } : null; }, move(h, p){ compass.x = Kit.clamp(p.x + h.ox, 40, W - 40); compass.y = Kit.clamp(p.y + h.oy, 40, H - 40); } });

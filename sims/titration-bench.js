@@ -142,7 +142,7 @@
       </svg>`;
       const svg = ctx.stage.querySelector("#tb-svg"), $ = s => svg.querySelector(s);
       const css = document.createElement("style");
-      css.textContent = `#tb-svg{touch-action:none}
+      css.textContent = `#tb-svg{touch-action:manipulation}
         #tb-svg .tb-num{font:500 9px 'JetBrains Mono',monospace;fill:var(--txt2)}
         #tb-svg .tb-lbl{font:500 11px Inter,sans-serif;fill:var(--txt3)}
         #tb-svg .tb-hint{font:600 11px Inter,sans-serif;fill:var(--accent)}

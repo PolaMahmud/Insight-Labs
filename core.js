@@ -223,10 +223,11 @@ const Lab = (function(){
         </aside>
         <div class="exp-main">
           <section class="stage-wrap" aria-label="Apparatus">
-            <div class="stage-bar"><span class="stage-title">${esc(def.stageTitle || "Bench")}</span><span class="stage-tools" id="stage-tools"></span></div>
+            <div class="stage-bar"><span class="stage-title">${esc(def.stageTitle || "Bench")}</span><span class="stage-tools" id="stage-tools"></span><button class="btn small ghost zoom-btn" type="button" id="zoom-btn" hidden aria-label="Zoom the bench">Zoom 1×</button></div>
             <div class="stage${def.layout === "wide" ? " plain" : ""}" id="stage"></div>
             <div class="readout" id="readout"></div>
           </section>
+          <div class="ctl-dock" id="ctl-dock"></div>
           ${hasTable ? `<div class="notebook${hasGraph ? "" : " solo"}">
             <section class="card" aria-label="Results table"><h4>Results <span class="sp">
               <button class="btn small ghost" type="button" id="csv-btn">Export CSV</button>
@@ -259,6 +260,52 @@ const Lab = (function(){
       refreshResults(def, cur);
     }
     try{ def.setup(ctx); }catch(e){ console.error(e); $("#stage").innerHTML = `<p class="empty">This experiment failed to load: ${esc(e.message)}</p>`; }
+    touchBench(cur);
+  }
+
+  /* ── touch & small screens: shared by every lab ──
+     1. On phones and tablets the Controls card sits right under the bench, not at the bottom of the page.
+     2. The bench lets the page scroll and pinch-zoom; a finger that starts a drag (the lab's pointerdown
+        called preventDefault, or it landed on a .k-drag) holds the page still until it lifts.
+     3. A Zoom button enlarges the bench (1×, 2×, 3×) so scales and small labels can be read; the
+        enlarged bench scrolls inside its frame and stays fully usable.
+     4. Long-press on the bench never opens the copy / save-image menu (hold-to-pour buttons). */
+  function touchBench(cur){
+    const card = $(".ctl-card"), side = $(".exp-side"), dock = $("#ctl-dock"), stage = $("#stage");
+    if(card && side && dock && window.matchMedia){
+      const mq = window.matchMedia("(max-width:1080px)");
+      const place = () => { if(mq.matches){ if(card.parentNode !== dock) dock.appendChild(card); } else if(card.parentNode !== side) side.appendChild(card); };
+      place();
+      mq.addEventListener ? mq.addEventListener("change", place) : mq.addListener(place);
+      cur.cleanups.push(() => mq.removeEventListener ? mq.removeEventListener("change", place) : mq.removeListener(place));
+    }
+    if(!stage) return;
+    const held = new Set();
+    stage.addEventListener("pointerdown", e => {
+      if(e.pointerType !== "touch") return;
+      if(e.defaultPrevented || (e.target.closest && e.target.closest(".k-drag,.drag"))) held.add(e.pointerId);
+    });
+    const release = e => held.delete(e.pointerId);
+    stage.addEventListener("pointerup", release); stage.addEventListener("pointercancel", release);
+    const hold = e => { if(held.size && e.cancelable) e.preventDefault(); };
+    stage.addEventListener("touchstart", hold, { passive:false });
+    stage.addEventListener("touchmove", hold, { passive:false });
+    stage.addEventListener("touchend", e => { if(!e.touches.length) held.clear(); });
+    stage.addEventListener("contextmenu", e => { if(e.target.closest && e.target.closest("svg")) e.preventDefault(); });
+
+    const zb = $("#zoom-btn"), svg = stage.querySelector(":scope > svg");
+    if(!zb || !svg || stage.classList.contains("plain")) return;
+    zb.hidden = false;
+    let z = 1;
+    zb.onclick = () => {
+      const cx = stage.scrollLeft + stage.clientWidth/2, cy = stage.scrollTop + stage.clientHeight/2, w0 = stage.scrollWidth, h0 = stage.scrollHeight;
+      z = z >= 3 ? 1 : z + 1;
+      stage.classList.toggle("zoomed", z > 1);
+      stage.style.setProperty("--zoom", z);
+      zb.textContent = "Zoom " + z + "×";
+      zb.setAttribute("aria-pressed", z > 1);
+      if(z > 1){ const kx = stage.scrollWidth/w0, ky = stage.scrollHeight/h0; stage.scrollLeft = cx*kx - stage.clientWidth/2; stage.scrollTop = cy*ky - stage.clientHeight/2; }
+    };
   }
   function updateChecklists(def, cur){
     if(def.steps){
@@ -332,7 +379,8 @@ const Lab = (function(){
         node.querySelectorAll("button").forEach(b => b.addEventListener("click", () => {
           if(disabled) return;
           const opt = o.options.find(([v]) => String(v) === b.dataset.v);
-          set(opt[0]); o.onChange && o.onChange(opt[0]);
+          const prev = val; set(opt[0]);
+          if(o.onChange && o.onChange(opt[0]) === false) set(prev);   // handler refused the change
         }));
         return { node, get: () => val, set, disable(d){ disabled = d; node.style.opacity = d ? .5 : 1; } };
       },

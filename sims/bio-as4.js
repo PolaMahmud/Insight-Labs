@@ -100,9 +100,9 @@ Lab.register({
       if(kinds.size >= 2) ctx.complete("faults");
       if(["iodine", "methylene blue"].every(s => rows.some(r => r.stain === s && r.ok === "✓"))) ctx.complete("stains");
     }
-    ctx.seg({ label:"Peel", value:"thin", options:[["thin","Thin single layer"],["thick","Thick piece"]], onChange(v){ if(!st.mount) peel = v; } });
-    ctx.seg({ label:"Stain", value:"iodine", options:[["iodine","Iodine"],["mb","Methylene blue"],["none","Water only"]], onChange(v){ if(!st.stain) stain = v; } });
-    ctx.seg({ label:"Coverslip", value:"angle", options:[["angle","Lower at 45° on a needle"],["flat","Drop it flat"]], onChange(v){ if(!st.cover) cover = v; } });
+    ctx.seg({ label:"Peel", value:"thin", options:[["thin","Thin single layer"],["thick","Thick piece"]], onChange(v){ if(st.mount) return false; peel = v; } });
+    ctx.seg({ label:"Stain", value:"iodine", options:[["iodine","Iodine"],["mb","Methylene blue"],["none","Water only"]], onChange(v){ if(st.stain) return false; stain = v; } });
+    ctx.seg({ label:"Coverslip", value:"angle", options:[["angle","Lower at 45° on a needle"],["flat","Drop it flat"]], onChange(v){ if(st.cover) return false; cover = v; } });
     ctx.buttons([{ label:"Peel", onClick(){ act("peel"); } }, { label:"Add stain", onClick(){ act("stain"); } }, { label:"Mount tissue", onClick(){ act("mount"); } }]);
     ctx.buttons([{ label:"Coverslip", onClick(){ act("cover"); } }, { label:"Blot", onClick(){ act("blot"); } }]);
     ctx.buttons([{ label:"×10 + coarse focus", onClick(){ if(!st.cover) return ctx.toast("Finish the slide first"); act("low"); } }, { label:"×40 + fine focus", onClick(){ if(!st.cover) return ctx.toast("Finish the slide first"); act("high"); } }]);

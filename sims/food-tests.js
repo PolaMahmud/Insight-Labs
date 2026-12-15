@@ -143,7 +143,7 @@
       </svg>`;
       const svg = ctx.stage.querySelector("#ft-svg"), $ = s => svg.querySelector(s);
       const css = document.createElement("style");
-      css.textContent = `#ft-svg{touch-action:none}#ft-svg .ft-cap{font:500 11px Inter,sans-serif;fill:var(--txt3)}#ft-svg .ft-tag{font:600 10px Inter,sans-serif;fill:var(--txt2)}
+      css.textContent = `#ft-svg{touch-action:manipulation}#ft-svg .ft-cap{font:500 11px Inter,sans-serif;fill:var(--txt3)}#ft-svg .ft-tag{font:600 10px Inter,sans-serif;fill:var(--txt2)}
         #ft-svg .ft-status{font:600 14px 'Space Grotesk',sans-serif;fill:var(--txt)}#ft-svg .ft-lab{font:700 9px Inter,sans-serif;fill:#0E1420}
         #ft-svg .tube,#ft-svg .bottle{cursor:grab}#ft-svg .tube:hover,#ft-svg .bottle:hover{filter:drop-shadow(0 0 6px color-mix(in srgb,var(--accent) 60%,transparent))}
         #ft-svg .refill{cursor:pointer}`;
