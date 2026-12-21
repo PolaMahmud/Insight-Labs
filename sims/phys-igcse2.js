@@ -333,8 +333,10 @@ Lab.register({
     }
     ctx.cleanup(() => { try{ if(ac){ osc.stop(); ac.close(); } }catch(e){} });
     ctx.frame(dt => { t += dt; draw(); });
-    const fs = ctx.slider({ label:"Frequency", min:100, max:2000, step:10, value:f, unit:"Hz", onInput(v){ if(v > f + 100) ctx.complete("pitch"); f = v; sound(); } });
-    ctx.slider({ label:"Amplitude (loudness)", min:.1, max:1.5, step:.05, value:amp, unit:"V", fmt:v => v.toFixed(2), onInput(v){ if(v > amp + .3) ctx.complete("loud"); amp = v; sound(); } });
+    /* compare with the starting values: a slider reports every small step, so step-to-step jumps never reach the threshold */
+    const f0 = f, amp0 = amp;
+    const fs = ctx.slider({ label:"Frequency", min:100, max:2000, step:10, value:f, unit:"Hz", onInput(v){ if(v > f0 + 100) ctx.complete("pitch"); f = v; sound(); } });
+    ctx.slider({ label:"Amplitude (loudness)", min:.1, max:1.5, step:.05, value:amp, unit:"V", fmt:v => v.toFixed(2), onInput(v){ if(v > amp0 + .3) ctx.complete("loud"); amp = v; sound(); } });
     ctx.select({ label:"Time-base", value:"1", options:TB.map(v => [String(v), v + " ms/div"]), onChange(v){ tb = +v; } });
     ctx.select({ label:"Y-gain", value:"0.5", options:YG.map(v => [String(v), v + " V/div"]), onChange(v){ yg = +v; } });
     ctx.seg({ label:"Signal", value:false, options:[[false,"Generator"],[true,"Mystery"]], onChange(v){ mystery = v; if(v){ mf = 10*Math.round((250 + Math.random()*1200)/10); ma = .2 + Math.random()*.9; } fs.disable(v); sound(); } });
@@ -416,8 +418,8 @@ Lab.register({
       draw();
     });
     const lock = () => { if(running){ ctx.toast("Wait for the run to finish"); return true; } return false; };
-    ctx.seg({ label:"Water temperature", value:20, options:[[20,"20 °C"],[40,"40 °C"],[60,"60 °C"]], onChange(v){ if(lock()) return; T = v; m = start(); last = null; } });
-    ctx.seg({ label:"Dish", value:"narrow", options:[["narrow","Narrow"],["wide","Wide"]], onChange(v){ if(lock()) return; dish = v; m = start(); last = null; } });
+    ctx.seg({ label:"Water temperature", value:20, options:[[20,"20 °C"],[40,"40 °C"],[60,"60 °C"]], onChange(v){ if(lock()) return false; T = v; m = start(); last = null; } });
+    ctx.seg({ label:"Dish", value:"narrow", options:[["narrow","Narrow"],["wide","Wide"]], onChange(v){ if(lock()) return false; dish = v; m = start(); last = null; } });
     ctx.seg({ label:"Fan", value:false, options:[[false,"Off"],[true,"On"]], onChange(v){ fan = v; if(fan && wet) ctx.complete("cool"); if(!running){ m = start(); last = null; } } });
     ctx.buttons([{ label:"Start a 10 minute run", primary:true, block:true, onClick(){ if(lock()) return; m = start(); m0 = m; tRun = 0; last = null; running = true; } }]);
     ctx.buttons([{ label:"Record the run", onClick(){

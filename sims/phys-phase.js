@@ -97,7 +97,7 @@ Lab.register({
       Object.entries(runs).forEach(([k, a]) => {
         const span = a[a.length - 1].t - a[0].t;
         if(k.includes("Stearic") && span >= 720) ctx.complete("curve");
-        if(k.includes("Wax") && span >= 600) ctx.complete("wax");
+        if(k.toLowerCase().includes("wax") && span >= 600) ctx.complete("wax");
         if(k.includes("Salol") && a.some(r => r.T <= SUBS.salol.Tf - 2) && a.some((r, i) => i > 0 && r.T > a[i - 1].T)) ctx.complete("super");
       });
     }

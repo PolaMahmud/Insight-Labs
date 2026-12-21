@@ -298,7 +298,7 @@
 
       /* ── controls ── */
       const sel = ctx.select({ label:"Electrolyte", value:sk, options:Object.keys(SET).map(k => [k, SET[k].name]), onChange(v){ sk = v; heating = false; newRun(); relabel(); draw(); } });
-      const locSeg = ctx.seg({ label:"Where (PbBr₂ only)", value:loc, options:[["fume","Fume cupboard"],["bench","Open bench"]], onChange(v){ if(S.on) return; loc = v; draw(); } });
+      const locSeg = ctx.seg({ label:"Where (PbBr₂ only)", value:loc, options:[["fume","Fume cupboard"],["bench","Open bench"]], onChange(v){ if(S.on) return false; loc = v; draw(); } });
       const keySeg = ctx.seg({ label:"Connect the iron key to", value:keyPol, options:[["neg","negative (−) terminal"],["pos","positive (+) terminal"]], onChange(v){ if(S.on || S.el > 0 || S.before.c !== undefined || S.before.a !== undefined){ keySeg.set(keyPol); return ctx.toast("Start a new run to change the connections"); } keyPol = v; S.keyPol = v; draw(); } });
       ctx.slider({ label:"Current (variable resistor)", min:.1, max:1, step:.05, value:I, unit:"A", fmt:v => v.toFixed(2), onInput(v){ I = v; if(!S.on && !S.done){ S.I = v; draw(); } } });
       ctx.slider({ label:"Time to pass the current", min:1, max:20, step:1, value:tset, unit:"min", onInput(v){ tset = v; if(!S.on && !S.done){ S.tset = v; draw(); } } });

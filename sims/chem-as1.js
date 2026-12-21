@@ -332,7 +332,7 @@
       const Tamb = Kit.round(19.5 + Math.random()*3, 2);
       const H = { neut:-(54.5 + Math.random()*2.5), disp:-(200 + Math.random()*20), K2CO3:-(31 + Math.random()*4), KHCO3:23 + Math.random()*4 };
       const cHCl = Kit.round(1.6 + Math.random()*.6, 3);
-      let mode = "neut", solid = "K2CO3", speed = 5, auto = false, run = Math.max(0, ...ctx.rows().map(r => +String(r.set).replace(/\D.*$/, "") || 0));
+      let mode = "neut", solid = "K2CO3", speed = 5, auto = false, run = Math.max(0, ...ctx.rows().map(r => +(String(r.set).match(/\d+/) || [0])[0]));
       let S;                                       // the current run
       const k = .0007;
       function newRun(){

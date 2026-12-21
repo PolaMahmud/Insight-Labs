@@ -277,7 +277,7 @@ Lab.register({
       draw();
     });
     Kit.dragger(ctx, svg, { hit(t){ if(t.closest("#dr-tap")){ open = !open; draw(); } return null; } });
-    ctx.seg({ label:"Outlet tube diameter", value:6, options:D_OPTS.map(v => [v, v + " mm"]), onChange(v){ if(open) return ctx.toast("Shut the tap first"); d = v; trials = []; draw(); } });
+    ctx.seg({ label:"Outlet tube diameter", value:6, options:D_OPTS.map(v => [v, v + " mm"]), onChange(v){ if(open){ ctx.toast("Shut the tap first"); return false; } d = v; trials = []; draw(); } });
     ctx.buttons([{ label:"Refill to 33 cm", onClick(){ if(open) return ctx.toast("Shut the tap first"); h = 33; sw.reset(); draw(); } }]);
     ctx.buttons([{ label:"Record this time (one trial)", primary:true, block:true, onClick(){
       if(sw.running || sw.t <= 0) return ctx.toast("Time the fall from the 30 cm mark to the 10 cm mark first");

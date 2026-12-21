@@ -260,9 +260,26 @@ table.rt td.x button:hover{color:var(--hi);}
 .qgrid input[type=text],.qgrid select{width:100%;min-width:72px;font-size:.8rem;padding:5px 7px;border-radius:7px;border:1px solid var(--brd);background:var(--bg-inset);}
 .mono{font-family:'JetBrains Mono',monospace;}
 
+/* ═══════ TOUCH ═══════ */
+.stage>svg{-webkit-touch-callout:none;}
+.zoom-btn{display:none;}
+.stage.zoomed{display:block;overflow:auto;max-height:78vh;padding:6px;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;}
+.stage.zoomed>svg{width:calc(var(--zoom,1)*100%);max-width:none;max-height:none;}
+.ctl-dock:empty{display:none;}
+@media (pointer:coarse){
+  .btn{min-height:42px;}
+  .btn.small{min-height:36px;}
+  .seg button{min-height:40px;}
+  .ctl input[type=range]{height:34px;}
+  .qs summary{padding:14px 0;}
+  .stage button,.stage [role=button],.tray-item{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;}
+}
+
 /* ═══════ RESPONSIVE ═══════ */
 @media (max-width:1080px){
   .exp-grid{grid-template-columns:1fr;}
+  .zoom-btn{display:inline-flex;}
+  .ctl-dock .ctl-card{margin-top:0;}
   .exp-side{position:static;max-height:none;overflow:visible;order:2;display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));}
   .exp-main{order:1;}
   .subj-tiles{grid-template-columns:repeat(3,1fr);}
@@ -279,4 +296,10 @@ table.rt td.x button:hover{color:var(--hi);}
   .graph-canvas{height:260px;}
   .filter-row .count{margin-left:0;}
   .segmented{overflow-x:auto;max-width:100%;}
+  /* 16px stops iOS zooming the page when a box is tapped */
+  .ctl select,.ctl input[type=text],.ctl input[type=number],.inp,.qgrid input[type=text],.qgrid select,.fbar input,.stage input,.stage select{font-size:16px;}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .stage>svg{max-height:70vh;}
+  .stage{min-height:0;}
 }

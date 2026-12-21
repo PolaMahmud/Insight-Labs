@@ -494,7 +494,8 @@ Lab.register({
       ctx.readout([["Powder", POW[powder]], ["Temperature", T + " °C"], method === "cloth" ? ["Stain", STAIN[stain]] : ["Method", "egg-white tube"]]);
     }
     ctx.frame(dt => {
-      if(method === "cloth" && washing){ sw.tick(dt*SPEED); simT += dt*SPEED;
+      /* the wash only moves on while the stopwatch runs, so the cloth matches the time on the stopwatch */
+      if(method === "cloth" && washing){ if(sw.running){ sw.tick(dt*SPEED); simT += dt*SPEED; }
         if(simT >= 1800){ washing = false; sw.stop(); ctx.toast("30 minutes — the stain is still there"); stillThere(); }
         draw(); }
       else if(method === "tube" && tube && tubeT < 1){ tubeT = Math.min(1, tubeT + dt/3); draw(); }
@@ -518,7 +519,7 @@ Lab.register({
     ctx.html(`<div class="hint" style="margin-bottom:8px">Time-lapse: 1 s on screen = 1 minute. The stopwatch starts when the cloth goes in; press STOP when you can no longer see the stain.</div>`, boxC);
     ctx.buttons([{ label:"Add cloth & start timing", primary:true, onClick(){
       if(washing) return ctx.toast("Already washing");
-      k = rateK(); simT = 0; newBlot(); washing = true; done = false; sw.reset(); sw.running = true; sw._q("-ssl").textContent = "STOP"; draw();
+      k = rateK(); simT = 0; newBlot(); washing = true; done = false; sw.reset(); sw.start(); draw();
     } }, { label:"Record time", onClick(){
       if(!washing) return ctx.toast("Add a cloth first");
       if(sw.running) return ctx.toast("Stop the stopwatch when the stain has disappeared");

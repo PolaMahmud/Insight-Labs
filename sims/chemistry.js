@@ -370,7 +370,9 @@ Lab.register({
           else out.obs = "no ammonia given off";
           break;
         case "mno4":
-          if(an === "SO₃²⁻"){ out.sol = null; out.obs = "purple solution turns colourless"; }
+          /* acidified KMnO₄ is decolourised by any reducing agent in the salt: sulfite, iron(II) or iodide */
+          if(an === "SO₃²⁻" || cat === "Fe²⁺"){ out.sol = null; out.obs = "purple solution turns colourless"; }
+          else if(an === "I⁻"){ out.sol = [150,90,30]; out.obs = "purple colour goes; the solution turns brown (iodine)"; }
           else{ out.sol = [150,40,160]; out.obs = "stays purple"; }
           break;
       }

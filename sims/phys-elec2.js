@@ -262,7 +262,7 @@ Lab.register({
     });
     const predict = ctx.seg({ label:"Predict: the wire will be pushed…", value:null, options:[["up","Up"],["down","Down"]], onChange(v){ guess = v; } });
     ctx.slider({ label:"Current", min:.5, max:5, step:.5, value:I, unit:"A", fmt:v => v.toFixed(1), onInput(v){ I = v; draw(); } });
-    ctx.seg({ label:"Magnets in the cradle", value:2, options:[[1,"1"],[2,"2"],[3,"3"],[4,"4"]], onChange(v){ if(on){ ctx.toast("Switch off first"); return; } n = v; tare = 0; draw(); ctx.toast("Magnets changed — tare the balance again"); } });
+    ctx.seg({ label:"Magnets in the cradle", value:2, options:[[1,"1"],[2,"2"],[3,"3"],[4,"4"]], onChange(v){ if(on){ ctx.toast("Switch off first"); return false; } n = v; tare = 0; draw(); ctx.toast("Magnets changed — tare the balance again"); } });
     ctx.buttons([{ label:"Reverse current", onClick(){ revI = !revI; draw(); } }, { label:"Turn magnets round", onClick(){ if(on){ ctx.toast("Switch off first"); return; } revB = !revB; draw(); } }]);
     ctx.buttons([{ label:"Record reading", primary:true, block:true, onClick(){
       if(tare === 0){ ctx.toast("Tare the balance (current off) first"); return; }

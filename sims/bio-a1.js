@@ -137,7 +137,7 @@
       const oSel = ctx.select({ label:"Organisms in tube A", value:org, options:Object.entries(ORG).map(([k, o]) => [k, o.name]), onChange(v){ const old = org; org = v; if(!changed()){ org = old; oSel.set(old); ctx.toast("Wait for the run to finish"); } } });
       const slSeg = ctx.seg({ label:"Soda lime (absorbs CO₂)", value:true, options:[[true,"In both tubes"],[false,"None"]], onChange(v){ const old = sl; sl = v; if(!changed()){ sl = old; slSeg.set(old); ctx.toast("Wait for the run to finish"); } } });
       const tSeg = ctx.seg({ label:"Water bath / °C", value:25, options:[10,15,20,25,30,35,40].map(v => [v, String(v)]), onChange(v){ const old = T; T = v; if(!changed()){ T = old; tSeg.set(old); ctx.toast("Wait for the run to finish"); } } });
-      ctx.seg({ label:"Time interval", value:10, options:[[2,"2 min"],[5,"5 min"],[10,"10 min"]], onChange(v){ if(phase === "running") return; dur = v; } });
+      ctx.seg({ label:"Time interval", value:10, options:[[2,"2 min"],[5,"5 min"],[10,"10 min"]], onChange(v){ if(phase === "running") return false; dur = v; } });
       ctx.buttons([{ label:"Equilibrate 10 min", onClick(){
         if(phase === "running" || phase === "eq") return; if(eq) return ctx.toast("Already equilibrated");
         phase = "eq"; clock = 0; run = null;
@@ -261,7 +261,8 @@
           if(rx) return ctx.toast("This tube already has methylene blue");
           let te = tEnd()*(1 + .05*ctx.gauss());
           if(!pre){ te *= 1.25 + .15*Math.abs(ctx.gauss()); ctx.toast("Not pre-incubated — it starts below bath temperature"); }
-          rx = { t:0, tEnd: te > 1500 ? Infinity : te, pre }; ctx.step("add"); ctx.toast("Start the stopwatch!");
+          /* the stopwatch starts as the indicator goes in: a late tap on a phone used to put the time outside the judge window */
+          rx = { t:0, tEnd: te > 1500 ? Infinity : te, pre }; ctx.step("add"); sw.reset(); sw.start(); ctx.toast("Stopwatch started — stop it when the colours match");
         } }]);
       ctx.buttons([{ label:"Record time", primary:true, onClick(){
         const j = judge(ctx, sw, rx, 600); if(!j) return;
@@ -548,7 +549,7 @@
       ctx.buttons([{ label:"Add DCPIP & mix", primary:true, onClick(){
         if(rx) return ctx.toast("This tube already has DCPIP");
         const te = tEnd()*(1 + .05*ctx.gauss());
-        rx = { t:0, tEnd: te > 1500 ? Infinity : te }; sw.reset(); ctx.toast("Start the stopwatch!");
+        rx = { t:0, tEnd: te > 1500 ? Infinity : te }; sw.reset(); sw.start(); ctx.toast("Stopwatch started — stop it when the colour matches");
       } }, { label:"Record time", onClick(){
         const j = judge(ctx, sw, rx, 600); if(!j) return;
         ctx.record({ tube:TUBE[tube], prep: prep === "ice" ? "ice-cold" : "room temp.", filter:FILT[filter].name, d, I:Kit.round(10000/(d*d), 1), t:j.t, rate: j.t ? Kit.round(1/j.t, 5) : 0 });
